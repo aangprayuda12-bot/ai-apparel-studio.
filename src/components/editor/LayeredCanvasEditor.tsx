@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -46,6 +46,7 @@ interface LayeredCanvasEditorProps {
   layers: CanvasLayer[];
   onChangeLayers: React.Dispatch<React.SetStateAction<CanvasLayer[]>>;
   lang: Language;
+  onGoToMockup?: () => void;
 }
 
 const imageCache = new Map<string, HTMLImageElement>();
@@ -320,19 +321,7 @@ export function LayeredCanvasEditor({
     }
   }, [layers]);
 
-  useEffect(() => {
-    if (!spec.rawPrompt && !spec.referenceImageUrl) return;
-    const synced = buildInitialLayersFromSpec(spec);
-    onChangeLayers(synced);
-    if (synced[0]) {
-      setSelectedId(synced[0].id);
-    }
-    if (spec.placement.value === 'Center Chest' || spec.placement.value === 'Left Chest') {
-      setActiveSide('front');
-    } else if (spec.placement.value === 'Full Back') {
-      setActiveSide('back');
-    }
-  }, [spec, onChangeLayers]);
+  
 
   const sideLayers = layers.filter((l) => l.side === activeSide);
   const selectedLayer =
@@ -447,6 +436,60 @@ export function LayeredCanvasEditor({
 
   return (
     <div className="space-y-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[#303030] bg-[#171717] rounded-[6px] px-4 py-3">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">
+          {lang === 'id' ? 'TAHAP 3 · KANVAS TATA LETAK' : 'STEP 3 · LAYOUT CANVAS'}
+        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#303030] bg-[#101010] hover:border-[#E8E4DC] font-mono text-xs text-[#E8E4DC] cursor-pointer transition-colors">
+            <span>{lang === 'id' ? '+ Upload Gambar Luar' : '+ Upload Artwork'}</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+                  if (!dataUrl) return;
+                  const newId = 'layer-upload-' + Date.now();
+                  onChangeLayers((prev) => [
+                    ...prev,
+                    {
+                      id: newId,
+                      name: file.name,
+                      kind: 'image',
+                      side: activeSide,
+                      visible: true,
+                      locked: false,
+                      x: 50,
+                      y: 48,
+                      scale: 100,
+                      rotation: 0,
+                      color: '#E8E4DC',
+                      imageUrl: dataUrl,
+                    },
+                  ]);
+                  setSelectedId(newId);
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+          </label>
+          {onGoToMockup && (
+            <button
+              type="button"
+              onClick={onGoToMockup}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[4px] bg-[#E8E4DC] text-[#101010] hover:bg-white font-medium text-xs transition-colors"
+            >
+              <span>{lang === 'id' ? 'Lanjut ke Mockup & Export ->' : 'Go to Mockup & Export ->'}</span>
+            </button>
+          )}
+        </div>
+      </div>
       <div className="border border-[#303030] bg-[#171717] rounded-[6px] p-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#707070]">
@@ -557,7 +600,61 @@ export function LayeredCanvasEditor({
                   return (
                     <div
                       key={layer.id}
-                      onClick={() => setSelectedId(layer.id)}
+                      onClick={() =>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[#303030] bg-[#171717] rounded-[6px] px-4 py-3">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">
+          {lang === 'id' ? 'TAHAP 3 · KANVAS TATA LETAK' : 'STEP 3 · LAYOUT CANVAS'}
+        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#303030] bg-[#101010] hover:border-[#E8E4DC] font-mono text-xs text-[#E8E4DC] cursor-pointer transition-colors">
+            <span>{lang === 'id' ? '+ Upload Gambar Luar' : '+ Upload Artwork'}</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+                  if (!dataUrl) return;
+                  const newId = 'layer-upload-' + Date.now();
+                  onChangeLayers((prev) => [
+                    ...prev,
+                    {
+                      id: newId,
+                      name: file.name,
+                      kind: 'image',
+                      side: activeSide,
+                      visible: true,
+                      locked: false,
+                      x: 50,
+                      y: 48,
+                      scale: 100,
+                      rotation: 0,
+                      color: '#E8E4DC',
+                      imageUrl: dataUrl,
+                    },
+                  ]);
+                  setSelectedId(newId);
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+          </label>
+          {onGoToMockup && (
+            <button
+              type="button"
+              onClick={onGoToMockup}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[4px] bg-[#E8E4DC] text-[#101010] hover:bg-white font-medium text-xs transition-colors"
+            >
+              <span>{lang === 'id' ? 'Lanjut ke Mockup & Export ->' : 'Go to Mockup & Export ->'}</span>
+            </button>
+          )}
+        </div>
+      </div> setSelectedId(layer.id)}
                       className={`p-2.5 rounded-[4px] border cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-[#202020] border-[#E8E4DC]'
@@ -714,7 +811,61 @@ export function LayeredCanvasEditor({
                   return (
                     <div
                       key={layer.id}
-                      onClick={() => setSelectedId(layer.id)}
+                      onClick={() =>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[#303030] bg-[#171717] rounded-[6px] px-4 py-3">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">
+          {lang === 'id' ? 'TAHAP 3 · KANVAS TATA LETAK' : 'STEP 3 · LAYOUT CANVAS'}
+        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#303030] bg-[#101010] hover:border-[#E8E4DC] font-mono text-xs text-[#E8E4DC] cursor-pointer transition-colors">
+            <span>{lang === 'id' ? '+ Upload Gambar Luar' : '+ Upload Artwork'}</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+                  if (!dataUrl) return;
+                  const newId = 'layer-upload-' + Date.now();
+                  onChangeLayers((prev) => [
+                    ...prev,
+                    {
+                      id: newId,
+                      name: file.name,
+                      kind: 'image',
+                      side: activeSide,
+                      visible: true,
+                      locked: false,
+                      x: 50,
+                      y: 48,
+                      scale: 100,
+                      rotation: 0,
+                      color: '#E8E4DC',
+                      imageUrl: dataUrl,
+                    },
+                  ]);
+                  setSelectedId(newId);
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+          </label>
+          {onGoToMockup && (
+            <button
+              type="button"
+              onClick={onGoToMockup}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[4px] bg-[#E8E4DC] text-[#101010] hover:bg-white font-medium text-xs transition-colors"
+            >
+              <span>{lang === 'id' ? 'Lanjut ke Mockup & Export ->' : 'Go to Mockup & Export ->'}</span>
+            </button>
+          )}
+        </div>
+      </div> setSelectedId(layer.id)}
                       style={{
                         left: `${layer.x}%`,
                         top: `${layer.y}%`,

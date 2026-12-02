@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import { Shirt, Eye, Layers, Sparkles, Download } from 'lucide-react';
@@ -180,6 +180,20 @@ function GarmentMockupCard({
 
   return (
     <div className="border border-[#303030] bg-[#141414] rounded-[6px] p-4 flex flex-col justify-between space-y-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[#303030] bg-[#171717] rounded-[6px] px-4 py-3">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">
+          {lang === 'id' ? 'TAHAP 4 · MOCKUP & EXPORT' : 'STEP 4 · MOCKUP & EXPORT'}
+        </span>
+        {onGoToEditor && (
+          <button
+            type="button"
+            onClick={onGoToEditor}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] border border-[#303030] bg-[#101010] hover:border-[#E8E4DC] font-mono text-xs text-[#E8E4DC] transition-colors"
+          >
+            <span>{lang === 'id' ? '<- Kembali Edit Kanvas' : '<- Back to Canvas'}</span>
+          </button>
+        )}
+      </div>
       <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
         <span className="uppercase tracking-widest text-[#E8E4DC]">{side} MOCKUP</span>
         <button
@@ -238,6 +252,20 @@ function GarmentMockupCard({
                     }}
                     className="absolute select-none pointer-events-none"
                   >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[#303030] bg-[#171717] rounded-[6px] px-4 py-3">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">
+          {lang === 'id' ? 'TAHAP 4 · MOCKUP & EXPORT' : 'STEP 4 · MOCKUP & EXPORT'}
+        </span>
+        {onGoToEditor && (
+          <button
+            type="button"
+            onClick={onGoToEditor}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] border border-[#303030] bg-[#101010] hover:border-[#E8E4DC] font-mono text-xs text-[#E8E4DC] transition-colors"
+          >
+            <span>{lang === 'id' ? '<- Kembali Edit Kanvas' : '<- Back to Canvas'}</span>
+          </button>
+        )}
+      </div>
                     {layer.kind === 'image' && layer.imageUrl && (
                       <img
                         src={layer.imageUrl}
@@ -310,6 +338,20 @@ export function MockupStudio({
 
   return (
     <div className="space-y-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[#303030] bg-[#171717] rounded-[6px] px-4 py-3">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">
+          {lang === 'id' ? 'TAHAP 4 · MOCKUP & EXPORT' : 'STEP 4 · MOCKUP & EXPORT'}
+        </span>
+        {onGoToEditor && (
+          <button
+            type="button"
+            onClick={onGoToEditor}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] border border-[#303030] bg-[#101010] hover:border-[#E8E4DC] font-mono text-xs text-[#E8E4DC] transition-colors"
+          >
+            <span>{lang === 'id' ? '<- Kembali Edit Kanvas' : '<- Back to Canvas'}</span>
+          </button>
+        )}
+      </div>
       <div className="border border-[#303030] bg-[#171717] rounded-[6px] p-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#707070]">

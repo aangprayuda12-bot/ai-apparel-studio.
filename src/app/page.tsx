@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -15,6 +15,7 @@ import {
 import { Sidebar } from '@/components/layout/Sidebar';
 import { DesignWizard } from '@/components/copilot/DesignWizard';
 import { CopilotPanel } from '@/components/copilot/CopilotPanel';
+import { AutoDesignFlow, SplitDesignBundle } from '@/components/workflow/AutoDesignFlow';
 import { CanvasLayer, LayeredCanvasEditor } from '@/components/editor/LayeredCanvasEditor';
 import { MockupStudio } from '@/components/mockup/MockupStudio';
 import { ProductionCenter } from '@/components/production/ProductionCenter';
@@ -134,6 +135,68 @@ function StatusBadge({ status }: { status: ProductionStatus }) {
 
 export default function StudioHomePage() {
   const [activeRoute, setActiveRoute] = useState<string>('dashboard');
+  const routeToStep = (route: string): 1 | 2 | 3 | 4 => {
+    if (route === 'create' || route === 'copilot' || route === 'dashboard') return 1;
+    if (route === 'assets') return 2;
+    if (route === 'editor') return 3;
+    if (route === 'mockup' || route === 'production') return 4;
+    return 1;
+  };
+  const currentStep = routeToStep(activeRoute);
+  const [activeBundle, setActiveBundle] = useState<SplitDesignBundle | null>(null);
+  const [flowMode, setFlowMode] = useState<'ideas' | 'split'>('ideas');
+
+  const handleApplyBundleToCanvas = (bundle: SplitDesignBundle) => {
+    setActiveBundle(bundle);
+    const stamp = Date.now();
+    const generatedLayers: CanvasLayer[] = [
+      {
+        id: 'auto-graphic-' + stamp,
+        name: bundle.mainGraphicLabel,
+        kind: 'graphic',
+        side: 'back',
+        visible: true,
+        locked: false,
+        x: 50,
+        y: 44,
+        scale: 105,
+        rotation: 0,
+        color: bundle.accentColor,
+      },
+      {
+        id: 'auto-typo-' + stamp,
+        name: 'Tipografi · ' + bundle.typographyText,
+        kind: 'typography',
+        side: 'back',
+        visible: true,
+        locked: false,
+        x: 50,
+        y: 72,
+        scale: 95,
+        rotation: 0,
+        color: bundle.accentColor,
+        textContent: bundle.typographyText,
+        fontStyle: bundle.typographyStyle,
+      },
+      {
+        id: 'auto-support-' + stamp,
+        name: bundle.supportingElementLabel,
+        kind: 'emblem',
+        side: 'front',
+        visible: true,
+        locked: false,
+        x: 64,
+        y: 36,
+        scale: 75,
+        rotation: 0,
+        color: bundle.accentColor,
+        textContent: 'SPEC // 01',
+        fontStyle: 'mono',
+      },
+    ];
+    setCanvasLayers(generatedLayers);
+    setActiveRoute('editor');
+  };
   const [collapsed, setCollapsed] = useState<boolean>(false);
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
   const [lang, setLang] = useState<Language>('id');
@@ -376,6 +439,36 @@ export default function StudioHomePage() {
         </header>
 
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
+          <div className="border border-[#303030] bg-[#171717] rounded-[6px] p-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { step: 1, labelId: '1. Ide & Jalur', labelEn: '1. Ideas & Flow', route: 'create' },
+                { step: 2, labelId: '2. Komponen Terpisah', labelEn: '2. Split Parts', route: 'assets' },
+                { step: 3, labelId: '3. Kanvas Edit', labelEn: '3. Edit Canvas', route: 'editor' },
+                { step: 4, labelId: '4. Mockup & Export', labelEn: '4. Mockup & Export', route: 'mockup' },
+              ].map((item) => {
+                const isActive = currentStep === item.step;
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                                        onClick={() => {
+                      if (item.step === 1) setFlowMode('ideas');
+                      if (item.step === 2) setFlowMode('split');
+                      setActiveRoute(item.route);
+                    }}
+                    className={`px-3 py-2 rounded-[4px] border text-left font-mono text-xs transition-colors flex items-center justify-between ${
+                      isActive
+                        ? 'border-[#E8E4DC] bg-[#E8E4DC] text-[#101010] font-semibold'
+                        : 'border-[#303030] bg-[#101010] text-[#A0A0A0] hover:text-[#F5F5F5] hover:border-[#505050]'
+                    }`}
+                  >
+                    <span>{lang === 'id' ? item.labelId : item.labelEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           {activeRoute === 'dashboard' && (
             <>
               <section className="border border-[#303030] bg-[#171717] rounded-[6px] p-6 lg:p-10">
@@ -500,12 +593,15 @@ export default function StudioHomePage() {
             </>
           )}
 
-          {activeRoute === 'create' && (
-            <DesignWizard
+                    {activeRoute === 'create' && (
+            <AutoDesignFlow
               spec={designSpec}
               onChangeSpec={setDesignSpec}
+              onSendBundleToCanvas={handleApplyBundleToCanvas}
+              onGoManualCanvas={() => setActiveRoute('editor')}
               lang={lang}
-              onGoToEditor={() => setActiveRoute('editor')}
+              initialMode={flowMode}
+              bundle={activeBundle}
             />
           )}
 
@@ -515,6 +611,7 @@ export default function StudioHomePage() {
               layers={canvasLayers}
               onChangeLayers={setCanvasLayers}
               lang={lang}
+              onGoToMockup={() => setActiveRoute('mockup')}
             />
           )}
 
